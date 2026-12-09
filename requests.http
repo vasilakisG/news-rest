@@ -1,0 +1,236 @@
+@baseUrl = http://127.0.0.1:8080
+
+### 0. Έτοιμο παράδειγμα του starter: αρχική πρόχειρη είδηση — 200
+GET {{baseUrl}}/api/drafts/2
+Accept: application/json
+
+### 1. Δημοσιευμένες ειδήσεις — 200, αρχικά 4 αποτελέσματα
+GET {{baseUrl}}/api/news
+Accept: application/json
+
+### 2. Αναζήτηση τίτλου — 200, αρχικά 3 αποτελέσματα
+GET {{baseUrl}}/api/news?title=technology
+Accept: application/json
+
+### 3. Αναζήτηση χωρίς διάκριση πεζών/κεφαλαίων — 200, ίδια 3 αποτελέσματα
+GET {{baseUrl}}/api/news?title=TECHNOLOGY
+Accept: application/json
+
+### 4. Κανένα αποτέλεσμα — 200 με []
+GET {{baseUrl}}/api/news?title=volcano
+Accept: application/json
+
+### 5. Κενό φίλτρο — 200, όλες οι δημοσιευμένες
+GET {{baseUrl}}/api/news?title=
+Accept: application/json
+
+### 6. Δημοσιευμένη είδηση — 200
+GET {{baseUrl}}/api/news/1
+Accept: application/json
+
+### 7. Πρόχειρη είδηση στη δημόσια διαδρομή — 404
+GET {{baseUrl}}/api/news/2
+Accept: application/json
+
+### 8. Ανύπαρκτη είδηση — 404
+GET {{baseUrl}}/api/news/999999
+Accept: application/json
+
+### 9. Μη αριθμητικό αναγνωριστικό — 400
+GET {{baseUrl}}/api/news/abc
+Accept: application/json
+
+### 10. Δημιουργία: εκτελέστε πριν από τα αιτήματα που χρησιμοποιούν το id της — 201 + Location
+# @name createDraft
+POST {{baseUrl}}/api/drafts
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Νέα πρόχειρη είδηση από το REST API",
+  "content": "Το νέο εργαστήριο στη Σάμο υποστηρίζει φοιτητικά έργα.",
+  "categories": [
+    "TECHNOLOGY",
+    "SCIENCE"
+  ]
+}
+
+### 11. Ανάκτηση της είδησης που μόλις δημιουργήθηκε — 200
+GET {{baseUrl}}/api/drafts/{{createDraft.response.body.$.id}}
+Accept: application/json
+
+### 12. Αλλαγή τίτλου της νέας πρόχειρης — 200
+PATCH {{baseUrl}}/api/drafts/{{createDraft.response.body.$.id}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Αναθεωρημένος τίτλος από το REST API"
+}
+
+### 13. Έλεγχος του αποθηκευμένου τίτλου — 200
+GET {{baseUrl}}/api/drafts/{{createDraft.response.body.$.id}}
+Accept: application/json
+
+### 14. Κενός τίτλος — 400
+POST {{baseUrl}}/api/drafts
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "   ",
+  "content": "Το νέο εργαστήριο στη Σάμο υποστηρίζει φοιτητικά έργα.",
+  "categories": [
+    "TECHNOLOGY",
+    "SCIENCE"
+  ]
+}
+
+### 15. Απουσία τίτλου — 400
+POST {{baseUrl}}/api/drafts
+Content-Type: application/json
+Accept: application/json
+
+{
+  "content": "Το νέο εργαστήριο στη Σάμο υποστηρίζει φοιτητικά έργα.",
+  "categories": [
+    "TECHNOLOGY",
+    "SCIENCE"
+  ]
+}
+
+### 16. Επιπλέον πεδίο που δεν δέχεται η CreateDraftRequest — 400
+POST {{baseUrl}}/api/drafts
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Νέα πρόχειρη είδηση από το REST API",
+  "content": "Το νέο εργαστήριο στη Σάμο υποστηρίζει φοιτητικά έργα.",
+  "categories": [
+    "TECHNOLOGY",
+    "SCIENCE"
+  ],
+  "status": "PUBLISHED"
+}
+
+### 17. Δημοσιευμένη είδηση: απόπειρα αλλαγής τίτλου — 409
+PATCH {{baseUrl}}/api/drafts/1
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Αυτός ο τίτλος δεν πρέπει να αποθηκευτεί"
+}
+
+### 18. Επιβεβαίωση ότι ο αρχικός τίτλος της δημοσιευμένης διατηρήθηκε — 200
+GET {{baseUrl}}/api/news/1
+Accept: application/json
+
+### 19. Ανύπαρκτη πρόχειρη: απόπειρα αλλαγής — 404
+PATCH {{baseUrl}}/api/drafts/999999
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Ένας τίτλος"
+}
+
+### 20. Προαιρετικός έλεγχος: μη υποστηριζόμενη μέθοδος — 405
+DELETE {{baseUrl}}/api/news/1
+Accept: application/json
+
+### 21. Προαιρετικός έλεγχος: λάθος Content-Type — 415
+POST {{baseUrl}}/api/drafts
+Content-Type: text/plain
+Accept: application/json
+
+Αυτό δεν είναι JSON
+
+### 22. Κενό περιεχόμενο — 400
+POST {{baseUrl}}/api/drafts
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Νέα πρόχειρη είδηση από το REST API",
+  "content": "   ",
+  "categories": [
+    "TECHNOLOGY",
+    "SCIENCE"
+  ]
+}
+
+### 23. Απουσία περιεχομένου — 400
+POST {{baseUrl}}/api/drafts
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Νέα πρόχειρη είδηση από το REST API",
+  "categories": [
+    "TECHNOLOGY",
+    "SCIENCE"
+  ]
+}
+
+### 24. Κενή λίστα κατηγοριών — 400
+POST {{baseUrl}}/api/drafts
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Νέα πρόχειρη είδηση από το REST API",
+  "content": "Το νέο εργαστήριο στη Σάμο υποστηρίζει φοιτητικά έργα.",
+  "categories": []
+}
+
+### 25. Άγνωστη κατηγορία — 400
+POST {{baseUrl}}/api/drafts
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Νέα πρόχειρη είδηση από το REST API",
+  "content": "Το νέο εργαστήριο στη Σάμο υποστηρίζει φοιτητικά έργα.",
+  "categories": [
+    "SPORTS"
+  ]
+}
+
+### 26. Null στοιχείο στη λίστα κατηγοριών — 400
+POST {{baseUrl}}/api/drafts
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Νέα πρόχειρη είδηση από το REST API",
+  "content": "Το νέο εργαστήριο στη Σάμο υποστηρίζει φοιτητικά έργα.",
+  "categories": [
+    "TECHNOLOGY",
+    null
+  ]
+}
+
+### 27. Απουσία κατηγοριών — 400
+POST {{baseUrl}}/api/drafts
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Νέα πρόχειρη είδηση από το REST API",
+  "content": "Το νέο εργαστήριο στη Σάμο υποστηρίζει φοιτητικά έργα."
+}
+
+### 28. Δημιουργία με μία κατηγορία — 201
+POST {{baseUrl}}/api/drafts
+Content-Type: application/json
+Accept: application/json
+
+{
+  "title": "Νέα πρόχειρη είδηση από το REST API",
+  "content": "Το νέο εργαστήριο στη Σάμο υποστηρίζει φοιτητικά έργα.",
+  "categories": [
+    "CULTURE"
+  ]
+}
