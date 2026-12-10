@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api")
 public class NewsController {
+
     private final NewsService service;
 
     public NewsController(NewsService service) {
@@ -25,39 +26,47 @@ public class NewsController {
     @GetMapping("/news")
     public List<News> getNews(@RequestParam(required = false) String title) {
         // BEGIN TODO 1
-        // TODO 1: Συμπληρώστε σύμφωνα με το TODO 1 του οδηγού.
-        throw new WorkshopIncompleteException("Complete TODO 1 in NewsController.java");
+        if (title == null || title.isBlank()) {
+            return service.getPublishedNews();
+        }
+        return service.searchPublishedByTitle(title);
         // END TODO 1
     }
 
     @GetMapping("/news/{id}")
     public News getPublished(@PathVariable Long id) {
         // BEGIN TODO 2
-        // TODO 2: Συμπληρώστε σύμφωνα με το TODO 2 του οδηγού.
-        throw new WorkshopIncompleteException("Complete TODO 2 in NewsController.java");
+        return service.getPublishedById(id);
         // END TODO 2
     }
 
-    // Έτοιμο παράδειγμα GET για την τοπική δοκιμή των πρόχειρων ειδήσεων.
     @GetMapping("/drafts/{id}")
     public News getDraft(@PathVariable Long id) {
         return service.getDraftById(id);
     }
 
     @PostMapping("/drafts")
-    public ResponseEntity<News> createDraft(@Valid @RequestBody CreateDraftRequest request) {
+    public ResponseEntity<News> createDraft(
+            @Valid @RequestBody CreateDraftRequest request) {
         // BEGIN TODO 3
-        // TODO 3: Συμπληρώστε σύμφωνα με το TODO 3 του οδηγού.
-        throw new WorkshopIncompleteException("Complete TODO 3 in NewsController.java");
+        News news = service.createDraft(
+                request.title(),
+                request.content(),
+                request.categories()
+        );
+
+        URI location = URI.create("/api/drafts/" + news.getId());
+
+        return ResponseEntity.created(location).body(news);
         // END TODO 3
     }
 
     @PatchMapping("/drafts/{id}")
-    public News updateDraftTitle(@PathVariable Long id,
-                                 @Valid @RequestBody TitleRequest request) {
+    public News updateDraftTitle(
+            @PathVariable Long id,
+            @Valid @RequestBody TitleRequest request) {
         // BEGIN TODO 4
-        // TODO 4: Συμπληρώστε σύμφωνα με το TODO 4 του οδηγού.
-        throw new WorkshopIncompleteException("Complete TODO 4 in NewsController.java");
+        return service.updateDraftTitle(id, request.title());
         // END TODO 4
     }
 }
